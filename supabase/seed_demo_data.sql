@@ -16,8 +16,9 @@ create temp table demo_gyms as
 select
   g.id,
   g.name,
+  g.state,
   abs(hashtext(g.id::text)) as h,
-  g.name ~* 'planet fitness|la fitness|crunch|anytime|vasa|eos fitness|chuckwalla|mountainside|track club|life ?time|milan|athletic club|orangetheory|f45' as chain,
+  g.name ~* 'planet fitness|la fitness|crunch|anytime|vasa|eos fitness|chuckwalla|mountainside|track club|life ?time|milan|athletic club|orangetheory|f45|equinox|blink|24 hour|gold''?s gym|ymca' as chain,
   coalesce((select ts.slug from public.gym_training_styles gts
               join public.training_styles ts on ts.id = gts.style_id
              where gts.gym_id = g.id and ts.slug <> 'general_fitness'
@@ -27,22 +28,24 @@ select
 from public.gyms g
 where g.is_active;
 
--- Prices
+-- Prices (typical for the gym type, plus a local markup in pricier metros)
 with priced as (
   select d.*,
     case when d.name ~* 'orangetheory|f45' or d.style in ('crossfit', 'group_fitness') then 'Drop-in class' else 'Day pass' end as day_name,
     case
       when d.name ~* 'planet fitness' then 1000
-      when d.name ~* 'la fitness|crunch|anytime|vasa|eos fitness|chuckwalla' then 1500
+      when d.name ~* 'la fitness|crunch|anytime|vasa|eos fitness|chuckwalla|blink|24 hour|gold''?s gym|ymca' then 1500
       when d.name ~* 'mountainside|track club' then 2000
-      when d.name ~* 'life ?time|milan|athletic club' then 3500
+      when d.name ~* 'life ?time|milan|athletic club|equinox' then 3500
       when d.name ~* 'orangetheory|f45' then 3000
       when d.style = 'crossfit' then 2500 + (d.h % 2) * 500
       when d.style = 'climbing' then 2000 + (d.h % 2) * 500
       when d.style in ('group_fitness', 'recovery_wellness') then 2500
       when d.style = 'functional_training' then 2000
       else 1500 + (d.h % 2) * 500
-    end as day_cents
+    end
+    + case when d.name ~* 'planet fitness' then 0 when d.state = 'NY' then 1000 when d.state in ('CA', 'FL') then 500 else 0 end
+    as day_cents
   from demo_gyms d
   where not exists (select 1 from public.pass_options o where o.gym_id = d.id and o.is_active)
 )

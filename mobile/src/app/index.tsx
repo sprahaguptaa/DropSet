@@ -73,7 +73,7 @@ export default function Welcome() {
   const heroText = (
     <Animated.View style={[styles.hero, heroIn]}>
       <T v="overline" c="onDarkMuted">
-        Phoenix · Tempe · Scottsdale
+        Phoenix · LA · SF · NYC · Austin · Houston · Miami
       </T>
       <T v="hero" c="onDark" style={wide && styles.heroWide}>
         {'Drop in.\nTrain anywhere.'}

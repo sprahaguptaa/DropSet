@@ -19,12 +19,11 @@ import { searchGyms, type GymResult } from '@/lib/api';
 import { greeting, miles } from '@/lib/format';
 import { currentPosition } from '@/lib/location';
 import { gymPhoto } from '@/lib/photos';
-import { DEFAULT_PLACE, PLACES, type Place } from '@/lib/places';
+import { DEFAULT_PLACE, POPULAR, type Place } from '@/lib/places';
 import { STYLES, stylePhoto } from '@/lib/styles';
 import { firstName, useAuth } from '@/providers/AuthProvider';
 import { color, font, radius, shadow, space } from '@/theme/tokens';
 
-const QUICK = ['phoenix', 'tempe', 'scottsdale', 'phx', 'asu'].map((id) => PLACES.find((p) => p.id === id)!);
 
 function openResults(place: Pick<Place, 'label' | 'lat' | 'lng'>, extra: Record<string, string> = {}) {
   router.push({ pathname: '/results', params: { label: place.label, lat: String(place.lat), lng: String(place.lng), ...extra } });
@@ -120,7 +119,7 @@ export default function Explore() {
       )}
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quick} style={styles.railBleed}>
-        {QUICK.map((p) => (
+        {POPULAR.map((p) => (
           <Press key={p.id} onPress={() => openResults(p)} scaleTo={0.95} style={styles.quickChip}>
             <T v="callout" c="ink2" style={{ fontFamily: font.semibold }}>
               {p.label}
