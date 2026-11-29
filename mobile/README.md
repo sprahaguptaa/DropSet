@@ -76,7 +76,7 @@ No environment variables are needed; the app already points at the team's Supaba
 
 | Feature | State | Next step |
 |---|---|---|
-| Gym search & discovery | Done: 210 gyms, 30-mile search, filters | Google Places autocomplete (store `place_id` only) |
+| Gym search & discovery | Done: 1,113 gyms in 7 metros, 30-mile search, filters | Google Places autocomplete (store `place_id` only) |
 | Gym profile pages | Done | Real gym photos in `gym_photos`, prices for more gyms |
 | Pass purchase | Demo checkout (simulated payment) | Stripe test mode: PaymentIntent + webhook → `fulfill_purchase` |
 | Accounts & profiles | Done (Supabase Auth, profile photo, reviews) | Public profiles + privacy toggles (Phase 4) |

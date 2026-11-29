@@ -421,6 +421,10 @@ export type Database = {
       toggle_props: { Args: { p_goal: string | null; p_workout: string | null }; Returns: boolean };
       my_streak: { Args: { p_today: string }; Returns: number };
       fulfill_purchase: { Args: { p_purchase_id: string }; Returns: string };
+      gym_ratings: {
+        Args: { p_gym_ids: string[] };
+        Returns: { gym_id: string; rating_avg: number; rating_count: number }[];
+      };
       gym_reviews_for: {
         Args: { p_gym_id: string };
         Returns: {

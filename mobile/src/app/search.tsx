@@ -10,7 +10,7 @@ import { Column, ScreenHeader, ScrollScreen } from '@/components/layout';
 import { Press } from '@/components/Press';
 import { T } from '@/components/Text';
 import { currentPosition } from '@/lib/location';
-import { findPlaces, type Place } from '@/lib/places';
+import { findPlaces, POPULAR, type Place } from '@/lib/places';
 import { color, font, layout, radius, shadow, space } from '@/theme/tokens';
 
 type Where = { label: string; lat: number; lng: number };
@@ -27,7 +27,7 @@ export default function Search() {
   const [filters, setFilters] = useState<Filters>(params.lat ? filtersFromParams(params) : NO_FILTERS);
   const [locating, setLocating] = useState(false);
   const [locError, setLocError] = useState<string | null>(null);
-  const places = query.trim() ? findPlaces(query) : findPlaces('').slice(0, 5); // top picks until they type
+  const places = query.trim() ? findPlaces(query) : POPULAR; // the metros DropSet covers, until they type
 
   async function useMyLocation() {
     setLocError(null);

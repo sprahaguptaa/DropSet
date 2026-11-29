@@ -154,25 +154,23 @@ export async function setSaved(userId: string, gymId: string, saved: boolean) {
   fail(error);
 }
 
-// Same rule as gym_reviews_for and search_gyms: samples count only until a gym has 3 member reviews.
-function shownRating(rows: { rating: number; is_sample: boolean }[]) {
-  const members = rows.filter((r) => !r.is_sample);
-  const shown = members.length >= 3 ? members : rows;
-  return {
-    rating_avg: shown.length ? shown.reduce((sum, r) => sum + r.rating, 0) / shown.length : null,
-    rating_count: shown.length,
-  };
-}
-
 // Saved gyms shaped like search results so the same card renders them.
 export async function getSavedGyms(): Promise<GymResult[]> {
   const { data, error } = await supabase
     .from('saved_gyms')
     .select(
-      'created_at, gyms(id, slug, name, address_line1, city, lat, lng, is_partner, gym_training_styles(training_styles(slug)), gym_amenities(amenities(slug)), gym_photos(url, sort_order), pass_options(price_cents, pass_type, price_confidence, is_active), gym_reviews(rating, is_sample))',
+      'created_at, gyms(id, slug, name, address_line1, city, lat, lng, is_partner, gym_training_styles(training_styles(slug)), gym_amenities(amenities(slug)), gym_photos(url, sort_order), pass_options(price_cents, pass_type, price_confidence, is_active))',
     )
     .order('created_at', { ascending: false });
   fail(error);
+  // Ratings come from gym_ratings() (same rule as search_gyms); raw reviews are only readable by their author.
+  const ids = (data ?? []).flatMap(({ gyms: g }) => (g ? [g.id] : []));
+  const ratings = new Map<string, { rating_avg: number | null; rating_count: number }>();
+  if (ids.length) {
+    const { data: rows, error: ratingError } = await supabase.rpc('gym_ratings', { p_gym_ids: ids });
+    fail(ratingError);
+    for (const r of rows ?? []) ratings.set(r.gym_id, { rating_avg: r.rating_avg, rating_count: r.rating_count });
+  }
   return (data ?? []).flatMap(({ gyms: g }) => {
     if (!g) return [];
     const cheapest = g.pass_options.filter((o) => o.is_active).sort((a, b) => a.price_cents - b.price_cents)[0];
@@ -194,7 +192,7 @@ export async function getSavedGyms(): Promise<GymResult[]> {
         amenity_slugs: g.gym_amenities.flatMap((r) => (r.amenities ? [r.amenities.slug] : [])),
         cover_photo_url: cover?.url ?? null,
         is_partner: g.is_partner,
-        ...shownRating(g.gym_reviews),
+        ...(ratings.get(g.id) ?? { rating_avg: null, rating_count: 0 }),
       },
     ];
   });

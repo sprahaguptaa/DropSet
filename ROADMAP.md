@@ -24,8 +24,8 @@ free promotion for that gym and fresh, verified data for travelers.
 
 | Area | State |
 |---|---|
-| Data | 210 Phoenix-area gyms (25 researched + 185 OpenStreetMap), coordinates, styles. Real prices for 15 gyms, real hours for 26; the rest have **demo** prices and hours (flagged, footnoted) |
-| Search | City / airport / campus / near me, style + price filters, 30-mile radius, nearest first, dumbbell rating on every card |
+| Data | 1,113 gyms in 7 metros: Phoenix 210 (25 researched + 185 OpenStreetMap), New York 399, Los Angeles 197, San Francisco/Oakland 141, Houston 70, Austin 69, Miami 27 (OpenStreetMap). Real prices for 15 Phoenix gyms and real OSM hours where listed; the rest have **demo** prices and hours (flagged, footnoted, local markup in NY/CA/FL) |
+| Search | City / airport / campus / near me, style + price filters, 30-mile radius, nearest first, dumbbell rating on every card. Search and Explore list the 7 metros first |
 | Gym page | Pass options with verified/estimated price labels, hours, amenities, save, 1-5 dumbbell reviews + Google Maps reviews link |
 | Accounts | Supabase Auth (email), profile name + home city + photo, saved gyms |
 | Passes | Demo checkout (simulated payment) → ticket with QR + 8-character code → staff scan it at `/desk`, which starts the pass and logs the check-in. Passes tab groups Ready to use (newest tagged "New") / Active / Used; the ticket has a "My passes" button |
@@ -63,13 +63,14 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 - **Done when**: page views show in Vercel Analytics; a user can set and change their photo on web and phone; the Supabase security advisor no longer flags `handle_new_user`.
 - **Shipped**: `supabase/migrations/20261014000006_avatars_and_security.sql`, `Avatar`, `photo-picker.ts`, `WebAnalytics(.web).tsx`. Analytics also needs *Enable* clicked once in the Vercel dashboard.
 
-### Phase 1: National gym data ⬜
-- Generalize `supabase/scripts/import_osm_gyms.mjs` to take a list of metros; import ~15 big travel metros: Las Vegas, Los Angeles, San Diego, San Francisco, New York City, Miami, Orlando, Chicago, Austin, Denver, Seattle, Nashville, Atlanta, Boston, Dallas (adjust as needed).
+### Phase 1: National gym data 🟨
+- **Done (2026-11-29)**: the importer takes metros (`node supabase/scripts/import_osm_gyms.mjs los_angeles miami`); Los Angeles, San Francisco, New York, Austin, Houston and Miami imported (903 gyms, hand-reviewed), with demo prices/hours and sample reviews; their cities and airports are in `places.ts` and listed first on Search and Explore.
+- **Next**: Las Vegas, San Diego, Orlando, Chicago, Denver, Seattle, Nashville, Atlanta, Boston, Dallas (add each to `METROS` in the importer, review the names, load the seed).
 - New `places` table (slug, label, detail, kind city/airport/campus, lat, lng, state, sort order) replaces the hard-coded list in `mobile/src/lib/places.ts`, so adding a city needs no app update. Include each metro's main airport.
 - Explore: "Popular destinations" row; Search lists places from the table.
 - Keep OSM attribution; run the same exclusion rules (yoga, pilates, boxing…); spot-check each metro.
 - **Done when**: searching any listed metro or its airport returns gyms nearest-first; "Near me" works in those cities.
-- Note: new cities arrive without prices ("Price not listed") until Phase 6.
+- Note: OSM has no prices; for the demo, new cities get flagged demo prices from `seed_demo_data.sql` until gyms set real ones (Phase 6).
 
 ### Phase 2: Daily check-in (single-player) ✅ (2026-11-10)
 - Onboarding question after sign-up: **"Do you train most days?"** → `profiles.training_mode` = `daily` (app opens to Today) or `traveler` (opens to Explore). Changeable in Profile.

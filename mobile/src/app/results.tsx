@@ -109,7 +109,7 @@ export default function Results() {
             body={
               active
                 ? 'Try another training style or a higher price. Many gyms haven’t listed a day-pass price yet.'
-                : 'DropSet is live around Phoenix, Tempe and Scottsdale for now.'
+                : 'DropSet covers Phoenix, Los Angeles, San Francisco, New York, Austin, Houston and Miami so far.'
             }
             action={active ? 'Clear filters' : 'Explore Phoenix'}
             onAction={() =>
